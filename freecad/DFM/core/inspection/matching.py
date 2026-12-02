@@ -107,7 +107,7 @@ def signatures(shape: TopoDS_Shape) -> list[FaceSig]:
 
 
 def _as_face(shape):
-    from OCP.TopoDS import TopoDS
+    from ..utils.ocp_compat import TopoDS
 
     return TopoDS.Face_s(shape)
 
@@ -305,7 +305,7 @@ def local_boxes(own: TopoDS_Shape, own_sigs: Sequence[FaceSig], lost_own: Sequen
 
 def _face_difference(a, b, tol: float) -> list:
     from OCP.BRepAlgoAPI import BRepAlgoAPI_Cut
-    from OCP.TopTools import TopTools_ListOfShape
+    from ..utils.ocp_compat import TopTools_ListOfShape
 
     args, tools = TopTools_ListOfShape(), TopTools_ListOfShape()
     args.Append(a)

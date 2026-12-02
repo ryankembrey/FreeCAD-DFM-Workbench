@@ -191,12 +191,11 @@ pip install PySide6 "cadquery-ocp<7.9" numpy scipy pyyaml   # OCP 7.8.1.1.post1
 QT_QPA_PLATFORM=offscreen python3 tests/run_tests.py       # 401 tests, ~2 min, all pass
 ```
 
-* **OCP version matters.** The code uses OCP 7.8's API (`TopoDS.Face_s`, `..._s` statics,
-  `TopTools_IndexedMapOfShape`).
-  * A plain `pip install cadquery-ocp` today gives 8.0.1 (+ `cadquery-ocp-proxy`), and the
-    workbench fails to import (`cannot import name 'TopTools_IndexedMapOfShape'`).
-    `package.xml` does not pin it. Possibly a user-facing install risk: tell Ryan.
-  * conda-forge `ocp` 7.9.3 drops the `_s` suffix (`TopoDS.Face`), so it fails too.
+* **OCP version matters.** The code runs on OCP 7.8 and 8.0. The names that differ between them
+  (`TopoDS.Face_s` / `TopoDS.Face`, the `TopTools_*` shape collections, `BRepTopAdaptor_FClass2d`,
+  `Bnd_Box.Get()`) come from `core/utils/ocp_compat.py`: import them from there, not from OCP.
+  Other classes still have their `..._s` statics in OCP 8.0.
+  * conda-forge `ocp` 7.9.3 drops the `_s` suffix on its statics; not tried with `ocp_compat`.
 * Any Qt panel can be driven offscreen with `tests/recognition_support/freecad_stubs.py`
   (import it first, in a fresh interpreter) and `widget.grab().save(png)`. Pattern:
   `ui_script.py`. Process Library: `PL.ProcessLibrary()`, `resize`, `show`,

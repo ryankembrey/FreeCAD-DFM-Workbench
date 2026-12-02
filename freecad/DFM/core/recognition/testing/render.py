@@ -81,9 +81,10 @@ class Mesh:
         edges = EdgeIndex(shape)
         from OCP.Bnd import Bnd_Box
         from OCP.BRepBndLib import BRepBndLib
+        from ...utils.ocp_compat import bbox_get
         box = Bnd_Box()
         BRepBndLib.Add_s(shape, box)
-        x0, y0, z0, x1, y1, z1 = box.Get()
+        x0, y0, z0, x1, y1, z1 = bbox_get(box)
         self.bounds = np.array([[x0, y0, z0], [x1, y1, z1]])
         diag = float(np.linalg.norm(self.bounds[1] - self.bounds[0])) or 1.0
         BRepMesh_IncrementalMesh(shape, deflection or diag / 600.0, False, 0.25, True)

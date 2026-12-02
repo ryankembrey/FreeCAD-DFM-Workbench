@@ -9,16 +9,15 @@ from OCP.BRep import BRep_Tool
 from OCP.BRepBndLib import BRepBndLib
 from OCP.BRepGProp import BRepGProp
 from OCP.Bnd import Bnd_Box
-from OCP.BRepTopAdaptor import BRepTopAdaptor_FClass2d
 from OCP.Geom import Geom_Surface
 from OCP.GeomLib import GeomLib_IsPlanarSurface
 from OCP.GeomLProp import GeomLProp_SLProps
 from OCP.gp import gp_Ax3, gp_Dir, gp_Pnt, gp_Pnt2d, gp_Trsf, gp_Vec
 from OCP.GProp import GProp_GProps
 from OCP.TopAbs import TopAbs_REVERSED, TopAbs_IN, TopAbs_ON
-from OCP.TopoDS import TopoDS_Shape, TopoDS_Face, TopoDS, TopoDS_Edge
+from OCP.TopoDS import TopoDS_Shape, TopoDS_Face, TopoDS_Edge
 from OCP.TopAbs import TopAbs_FACE, TopAbs_EDGE
-from OCP.TopTools import TopTools_IndexedMapOfShape
+from .ocp_compat import FClass2d, TopoDS, TopTools_IndexedMapOfShape, bbox_get
 from OCP.TopExp import TopExp, TopExp_Explorer
 
 from OCP.BRepBuilderAPI import BRepBuilderAPI_Transform
@@ -129,7 +128,7 @@ def yield_face_uv_grid(
         samples: Number of points along each axis.
         margin: Percentage (0.0 to 0.5) to crop from edges to avoid corner noise.
     """
-    classifier = BRepTopAdaptor_FClass2d(face, 1e-6)
+    classifier = FClass2d(face, 1e-6)
 
     u_min, u_max, v_min, v_max = BRepTools.UVBounds_s(face)
 
@@ -192,7 +191,7 @@ def get_face_uv_ratios(face: TopoDS_Face):
 
     bbox = Bnd_Box()
     BRepBndLib.Add_s(face, bbox)
-    x_min, y_min, z_min, x_max, y_max, z_max = bbox.Get()
+    x_min, y_min, z_min, x_max, y_max, z_max = bbox_get(bbox)
 
     phys_width = abs(x_max - x_min)
     phys_height = abs(y_max - y_min)
@@ -209,11 +208,11 @@ def get_face_uv_ratios(face: TopoDS_Face):
 
 
 def is_point_on_face(
-    u: float, v: float, face: TopoDS_Face, classifier: BRepTopAdaptor_FClass2d | None = None
+    u: float, v: float, face: TopoDS_Face, classifier: FClass2d | None = None
 ) -> bool:
     """Checks if a point by UV is on a face."""
     if not classifier:
-        classifier = BRepTopAdaptor_FClass2d(face, 1e-6)
+        classifier = FClass2d(face, 1e-6)
 
     state = classifier.Perform(gp_Pnt2d(u, v))
 
@@ -228,7 +227,7 @@ def optimize_face_uv_search(
     start_uv: tuple[float, float],
     start_val: float,
     eval_func: Callable[[float, float, float], Optional[float]],
-    classifier: BRepTopAdaptor_FClass2d,
+    classifier: FClass2d,
     max_iterations: int = 50,
     max_step_mm: float = 5.0,
     check_abort: Optional[Callable[[], bool]] = None,

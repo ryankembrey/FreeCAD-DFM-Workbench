@@ -8,10 +8,10 @@ from typing import Any, Optional, Callable
 from OCP.BRep import BRep_Builder
 from OCP.BRepBuilderAPI import BRepBuilderAPI_MakeVertex
 from OCP.BRepExtrema import BRepExtrema_DistShapeShape, BRepExtrema_IsInFace
-from OCP.BRepTopAdaptor import BRepTopAdaptor_FClass2d
 from OCP.gp import gp_Pnt, gp_Lin, gp_Vec, gp_Dir
 from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
-from OCP.TopoDS import TopoDS_Shape, TopoDS_Face, TopoDS_Compound, TopoDS
+from OCP.TopoDS import TopoDS_Shape, TopoDS_Face, TopoDS_Compound
+from ...core.utils.ocp_compat import FClass2d, TopoDS
 from OCP.TopExp import TopExp_Explorer
 from OCP.TopAbs import TopAbs_FACE
 
@@ -99,7 +99,7 @@ class SphereThicknessAnalyzer(BaseAnalyzer):
         best_uv = (0.5, 0.5)
         max_t = -1.0
 
-        classifier = BRepTopAdaptor_FClass2d(face, 1e-6)
+        classifier = FClass2d(face, 1e-6)
 
         adaptive_samples = get_adaptive_sample_count(face, self.min_samples, self.max_samples)
         visited_uvs = {}

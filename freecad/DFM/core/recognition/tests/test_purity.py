@@ -5,8 +5,8 @@
 """The recognition package stays pure OCP and self-contained.
 
 * No FreeCAD, FreeCADGui, Part or Qt import anywhere in it.
-* From the rest of the workbench it may import only ``core.utils.geometry``
-  and ``core.utils.mold`` (pure-OCP helpers).
+* From the rest of the workbench it may import only ``core.utils.geometry``,
+  ``core.utils.mold`` and ``core.utils.ocp_compat`` (pure-OCP helpers).
 * Importing it does not load FreeCAD (``core/__init__.py`` has no side
   effects).
 """
@@ -19,7 +19,7 @@ import unittest
 
 PACKAGE = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 FORBIDDEN = {"FreeCAD", "FreeCADGui", "Part", "PySide", "PySide2", "PySide6", "Mesh", "Draft"}
-ALLOWED_OUTSIDE = {"utils.geometry", "utils.mold", "utils"}
+ALLOWED_OUTSIDE = {"utils.geometry", "utils.mold", "utils.ocp_compat", "utils"}
 
 
 def _python_files():

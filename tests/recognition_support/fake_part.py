@@ -25,7 +25,8 @@ V.__iter__ = lambda self: iter((self.x, self.y, self.z))
 class BB:
     def __init__(self, s):
         from OCP.Bnd import Bnd_Box; from OCP.BRepBndLib import BRepBndLib
-        b = Bnd_Box(); BRepBndLib.Add_s(s, b); x0,y0,z0,x1,y1,z1 = b.Get()
+        from freecad.DFM.core.utils.ocp_compat import bbox_get
+        b = Bnd_Box(); BRepBndLib.Add_s(s, b); x0,y0,z0,x1,y1,z1 = bbox_get(b)
         self.DiagonalLength = ((x1-x0)**2+(y1-y0)**2+(z1-z0)**2)**0.5
 
 class Surface:
