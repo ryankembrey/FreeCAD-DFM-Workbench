@@ -25,11 +25,11 @@ from __future__ import annotations
 
 from typing import Any, Iterable, Optional
 
-from OCP.BRepTopAdaptor import BRepTopAdaptor_FClass2d
 from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
 from OCP.TopoDS import TopoDS_Face, TopoDS_Shape
 from OCP.gp import gp_Lin
 
+from .ocp_compat import FClass2d
 from ..recognition.model import FeatureKind, RecognitionResult
 from .geometry import (
     FaceIndex,
@@ -182,7 +182,7 @@ def not_wall_faces(result: RecognitionResult) -> set[int]:
 
 def sample_points(face: TopoDS_Face, count: int = SAMPLES_PER_FACE) -> list[tuple[float, float]]:
     """Up to *count* (u, v) points on *face*: its centre, then a grid inside it."""
-    classifier = BRepTopAdaptor_FClass2d(face, 1e-6)
+    classifier = FClass2d(face, 1e-6)
     points = []
     u, v = get_face_uv_center(face)
     if is_point_on_face(u, v, face, classifier):

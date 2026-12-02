@@ -91,8 +91,7 @@ def edge_polylines(shape, deflection: float) -> list[list[G.Vec]]:
     from OCP.GCPnts import GCPnts_QuasiUniformDeflection
     from OCP.TopAbs import TopAbs_EDGE
     from OCP.TopExp import TopExp
-    from OCP.TopTools import TopTools_IndexedMapOfShape
-    from OCP.TopoDS import TopoDS
+    from ...core.utils.ocp_compat import TopoDS, TopTools_IndexedMapOfShape
 
     out = []
     edges = TopTools_IndexedMapOfShape()

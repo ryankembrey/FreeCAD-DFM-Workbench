@@ -33,8 +33,8 @@ from OCP.GProp import GProp_GProps
 from OCP.TopAbs import TopAbs_FACE, TopAbs_IN, TopAbs_REVERSED, TopAbs_SHELL, TopAbs_SOLID
 from OCP.TopExp import TopExp, TopExp_Explorer
 from OCP.TopLoc import TopLoc_Location
-from OCP.TopTools import TopTools_IndexedMapOfShape, TopTools_ListOfShape
-from OCP.TopoDS import TopoDS, TopoDS_Compound, TopoDS_Face, TopoDS_Shape
+from OCP.TopoDS import TopoDS_Compound, TopoDS_Face, TopoDS_Shape
+from ..utils.ocp_compat import TopoDS, TopTools_IndexedMapOfShape, TopTools_ListOfShape, bbox_get
 from OCP.gp import gp_Ax1, gp_Ax2, gp_Dir, gp_Pnt, gp_Trsf, gp_Vec
 
 Vec = tuple[float, float, float]
@@ -219,7 +219,7 @@ def bounding_box(shape: TopoDS_Shape, optimal: bool = True) -> Box:
         BRepBndLib.AddOptimal_s(shape, box, False, False)
     else:
         BRepBndLib.Add_s(shape, box)
-    x0, y0, z0, x1, y1, z1 = box.Get()
+    x0, y0, z0, x1, y1, z1 = bbox_get(box)
     return Box((x0, y0, z0), (x1, y1, z1))
 
 

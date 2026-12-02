@@ -30,8 +30,8 @@ from typing import Iterable, Optional, Sequence
 from OCP.IntCurvesFace import IntCurvesFace_ShapeIntersector
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE
 from OCP.TopExp import TopExp
-from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape
-from OCP.TopoDS import TopoDS, TopoDS_Shape
+from OCP.TopoDS import TopoDS_Shape
+from ..utils.ocp_compat import TopoDS, TopTools_IndexedDataMapOfShapeListOfShape, bbox_get
 from OCP.gp import gp_Dir
 
 from ..utils.geometry import FaceIndex
@@ -265,7 +265,7 @@ def _supports(result, shape, faces, adj, p, options, owner, report, new_features
     def level_range(face):
         from OCP.BRep import BRep_Tool
         from OCP.TopAbs import TopAbs_VERTEX
-        from OCP.TopTools import TopTools_IndexedMapOfShape
+        from ..utils.ocp_compat import TopTools_IndexedMapOfShape
 
         pts = []
         vmap = TopTools_IndexedMapOfShape()
@@ -276,7 +276,7 @@ def _supports(result, shape, faces, adj, p, options, owner, report, new_features
         if not pts:
             box = Bnd_Box()
             BRepBndLib.Add_s(face, box)
-            x0, y0, z0, x1, y1, z1 = box.Get()
+            x0, y0, z0, x1, y1, z1 = bbox_get(box)
             corners = [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
             pts = [V.dot(c, p) for c in corners]
         return min(pts), max(pts)
@@ -472,7 +472,7 @@ def _cross_section(faces, members, p) -> float:
     for i in members:
         box = Bnd_Box()
         BRepBndLib.Add_s(faces.face_at(i), box)
-        x0, y0, z0, x1, y1, z1 = box.Get()
+        x0, y0, z0, x1, y1, z1 = bbox_get(box)
         pts += [(x, y, z) for x in (x0, x1) for y in (y0, y1) for z in (z0, z1)]
     if not pts:
         return 0.0

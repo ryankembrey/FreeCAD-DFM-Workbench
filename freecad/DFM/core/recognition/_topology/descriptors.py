@@ -23,8 +23,8 @@ from OCP.GeomLProp import GeomLProp_SLProps
 from OCP.ShapeAnalysis import ShapeAnalysis_CanonicalRecognition
 from OCP.TopAbs import TopAbs_EDGE, TopAbs_FACE, TopAbs_REVERSED, TopAbs_WIRE
 from OCP.TopExp import TopExp, TopExp_Explorer
-from OCP.TopTools import TopTools_IndexedDataMapOfShapeListOfShape
-from OCP.TopoDS import TopoDS, TopoDS_Edge, TopoDS_Face, TopoDS_Shape
+from OCP.TopoDS import TopoDS_Edge, TopoDS_Face, TopoDS_Shape
+from ...utils.ocp_compat import TopoDS, TopTools_IndexedDataMapOfShapeListOfShape, bbox_get
 from OCP.gp import gp_Cone, gp_Cylinder, gp_Pln, gp_Pnt, gp_Sphere
 
 from ...utils.geometry import EdgeIndex, FaceIndex
@@ -194,12 +194,12 @@ def surface_normal(face: TopoDS_Face, u: float, v: float) -> Optional[V.Vec]:
 
 def _interior_sample(face: TopoDS_Face) -> tuple[Optional[V.Vec], Optional[V.Vec]]:
     """A point inside the face and the normal there."""
-    from OCP.BRepTopAdaptor import BRepTopAdaptor_FClass2d
+    from ...utils.ocp_compat import FClass2d
     from OCP.TopAbs import TopAbs_IN
     from OCP.gp import gp_Pnt2d
 
     u0, u1, v0, v1 = BRepTools.UVBounds_s(face)
-    classifier = BRepTopAdaptor_FClass2d(face, 1e-7)
+    classifier = FClass2d(face, 1e-7)
     surface = BRep_Tool.Surface_s(face)
     candidates = [(0.5, 0.5)]
     for i in (0.25, 0.75, 0.1, 0.9, 0.4, 0.6):
@@ -316,7 +316,7 @@ def describe_face(index: int, face: TopoDS_Face, edge_index: EdgeIndex, options)
     centroid = _pnt(props.CentreOfMass())
     box = Bnd_Box()
     BRepBndLib.Add_s(face, box, False)
-    bbox = box.Get() if not box.IsVoid() else (0, 0, 0, 0, 0, 0)
+    bbox = bbox_get(box) if not box.IsVoid() else (0, 0, 0, 0, 0, 0)
 
     sample_point, sample_normal = _interior_sample(face)
 
@@ -450,13 +450,13 @@ def _fit_curve(pts: list[V.Vec], tol: float):
 def _curvature_radius(face: TopoDS_Face) -> tuple[float, Optional[bool]]:
     """(radius, concave?) when the face has one principal curvature that is
     the same everywhere (and the other smaller): a blend in disguise."""
-    from OCP.BRepTopAdaptor import BRepTopAdaptor_FClass2d
+    from ...utils.ocp_compat import FClass2d
     from OCP.TopAbs import TopAbs_IN
     from OCP.gp import gp_Pnt2d
 
     u0, u1, v0, v1 = BRepTools.UVBounds_s(face)
     surface = BRep_Tool.Surface_s(face)
-    classifier = BRepTopAdaptor_FClass2d(face, 1e-7)
+    classifier = FClass2d(face, 1e-7)
     sign = -1.0 if face.Orientation() == TopAbs_REVERSED else 1.0
     ks = []
     for fu in (0.2, 0.5, 0.8):
@@ -612,7 +612,7 @@ def build_topology(shape: TopoDS_Shape, options, check_abort: Optional[Callable[
     if box.IsVoid():
         scale = 1.0
     else:
-        x0, y0, z0, x1, y1, z1 = box.Get()
+        x0, y0, z0, x1, y1, z1 = bbox_get(box)
         scale = max(1e-6, math.sqrt((x1 - x0) ** 2 + (y1 - y0) ** 2 + (z1 - z0) ** 2))
     return Topology(shape=shape, face_index=face_index, edge_index=edge_index,
                     faces=faces, edges=edges, scale=scale)

@@ -9,6 +9,7 @@
 #   pixi run docs-gen   regenerate docs/ only (no site build)
 #   pixi run serve      preview the site at http://localhost:8000
 #   pixi run docs-check fail if anything generated in docs/ is out of date
+#   pixi run test       run the tests (`pixi run -e ocp8 test`: on OCP 8)
 #
 # Screenshots of the 3D view also need Xvfb from your system
 # (Debian/Ubuntu: `sudo apt install xvfb`; Fedora: `sudo dnf install xorg-x11-server-Xvfb`).
@@ -28,9 +29,6 @@ scipy = "*"
 pyyaml = "*"
 
 [pypi-dependencies]
-# The workbench uses OCP 7.8's API (TopoDS.Face_s ...). 7.9 and 8.x renamed it.
-# The no-VTK build avoids a clash with the VTK that FreeCAD ships.
-cadquery-ocp-novtk = "==7.8.1.1.post1"
 zensical = "==0.1.1"
 
 [activation.env]
@@ -44,3 +42,19 @@ docs-gen = { cmd = "python docs/build.py", env = { QT_QPA_PLATFORM = "offscreen"
 docs = { cmd = "zensical build --clean -f docs/zensical.toml", depends-on = ["docs-gen"] }
 serve = { cmd = "zensical serve -f docs/zensical.toml", depends-on = ["docs-gen"] }
 docs-check = { cmd = "python docs/build.py --check", env = { QT_QPA_PLATFORM = "offscreen" } }
+test = { cmd = "python tests/run_tests.py", env = { QT_QPA_PLATFORM = "offscreen" } }
+
+# OCP comes from a feature so a second environment can swap it. The workbench
+# runs on OCP 7.8 and 8.0 (freecad/DFM/core/ocp_compat.py); the default
+# environment, which builds the docs, stays on 7.8.
+# The no-VTK build avoids a clash with the VTK that FreeCAD ships.
+[feature.ocp78.pypi-dependencies]
+cadquery-ocp-novtk = "==7.8.1.1.post1"
+
+# OCCT 8, which FreeCAD's next release builds against.
+[feature.ocp8.pypi-dependencies]
+cadquery-ocp-novtk = "==8.0.1.1.0"
+
+[environments]
+default = ["ocp78"]
+ocp8 = ["ocp8"]
