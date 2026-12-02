@@ -194,7 +194,8 @@ QT_QPA_PLATFORM=offscreen python3 tests/run_tests.py       # 401 tests, ~2 min, 
 * **OCP version matters.** The code runs on OCP 7.8 and 8.0. The names that differ between them
   (`TopoDS.Face_s` / `TopoDS.Face`, the `TopTools_*` shape collections, `BRepTopAdaptor_FClass2d`,
   `Bnd_Box.Get()`) come from `core/utils/ocp_compat.py`: import them from there, not from OCP.
-  Other classes still have their `..._s` statics in OCP 8.0.
+  Other classes still have their `..._s` statics in OCP 8.0. `pixi run -e ocp8 test` runs the
+  tests on OCP 8.
   * conda-forge `ocp` 7.9.3 drops the `_s` suffix on its statics; not tried with `ocp_compat`.
 * Any Qt panel can be driven offscreen with `tests/recognition_support/freecad_stubs.py`
   (import it first, in a fresh interpreter) and `widget.grab().save(png)`. Pattern:
@@ -217,8 +218,8 @@ QT_QPA_PLATFORM=offscreen python3 tests/run_tests.py       # 401 tests, ~2 min, 
   `[system-requirements]` (the wheel is manylinux_2_31).
 * conda-forge's FreeCAD ships a *regular* `freecad` package (with `__init__.py`), which hides the
   repo's `freecad/DFM` namespace. `docs/_pipeline/env.py` installs its own `freecad` namespace
-  module in `sys.modules`. `tests/run_tests.py` would hit the same problem in that environment,
-  which is why there is no `pixi run test`.
+  module in `sys.modules`. Under `pixi run test` the package's `__init__.py` imports FreeCAD
+  (it prints `PATH_TO_FREECAD_LIBDIR not specified`), so the two import-purity tests fail there.
 * FreeCAD's `import FreeCAD` isn't on the env Python's path (the 3D tier runs the `freecad`
   binary instead). FreeCAD with `QT_QPA_PLATFORM=offscreen` fails ("No valid GL context"):
   the 3D tier needs Xvfb from the OS.
